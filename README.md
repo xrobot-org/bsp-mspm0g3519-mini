@@ -89,12 +89,27 @@ The configuration format is described in the [XRobot documentation](https://xrob
 
 构建需要 MSPM0 SDK 2.11.00.07、SysConfig 1.28.1、Arm GNU Toolchain（`arm-none-eabi-gcc` 位于 `PATH` 中）、CMake 和 Ninja。环境变量 `MSPM0_SDK_INSTALL_DIR` 指向 SDK，`SYSCONFIG_TOOL` 指向 SysConfig 命令行（Linux 为 `sysconfig_cli.sh`，Windows 为 `sysconfig_cli.bat`），名称与 SDK 例程 makefile 使用的变量相同。XRobot 为 1.0.0，与 `Modules/modules.yaml` 的 `xrobot:` 一致。
 
+### 4.1 Linux (Bash)
+
 ```bash
 git clone --recursive https://github.com/xrobot-org/bsp-mspm0g3519-mini.git
 cd bsp-mspm0g3519-mini
 export MSPM0_SDK_INSTALL_DIR=<SDK 目录>
 export SYSCONFIG_TOOL=<SysConfig 目录>/sysconfig_cli.sh
-pip install xrobot==1.0.0
+pip install xrobot==1.0.1
+xrobot setup
+cmake --preset debug
+cmake --build --preset debug
+```
+
+### 4.2 Windows (PowerShell)
+
+```bash
+git clone --recursive https://github.com/xrobot-org/bsp-mspm0g3519-mini.git
+cd bsp-mspm0g3519-mini
+$env:MSPM0_SDK_INSTALL_DIR=<SDK 目录>
+$env:SYSCONFIG_TOOL=<SysConfig 目录>/sysconfig_cli.sh
+pip install xrobot==1.0.1
 xrobot setup
 cmake --preset debug
 cmake --build --preset debug
