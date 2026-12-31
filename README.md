@@ -87,15 +87,15 @@ The configuration format is described in the [XRobot documentation](https://xrob
 
 ## 4. 构建 / Build
 
-构建需要 MSPM0 SDK 2.11.00.07、SysConfig 1.28.1、Arm GNU Toolchain（`arm-none-eabi-gcc` 位于 `PATH` 中）、CMake 和 Ninja。环境变量 `MSPM0_SDK_INSTALL_DIR` 指向 SDK，`SYSCONFIG_TOOL` 指向 SysConfig 命令行（Linux 为 `sysconfig_cli.sh`，Windows 为 `sysconfig_cli.bat`），名称与 SDK 例程 makefile 使用的变量相同。XRobot 为 1.0.0，与 `Modules/modules.yaml` 的 `xrobot:` 一致。
+构建需要 MSPM0 SDK 2.11.00.07、SysConfig 1.28.1、Arm GNU Toolchain（`arm-none-eabi-gcc` 位于 `PATH` 中）、CMake 和 Ninja。环境变量 `MSPM0_SDK_INSTALL_DIR` 指向 SDK，`SYSCONFIG_TOOL` 指向 SysConfig 命令行（Linux 为 `sysconfig_cli.sh`，Windows 为 `sysconfig_cli.bat`），名称与 SDK 例程 makefile 使用的变量相同。XRobot 为 1.0.1，与 `Modules/modules.yaml` 的 `xrobot:` 一致。
 
 ### 4.1 Linux (Bash)
 
 ```bash
 git clone --recursive https://github.com/xrobot-org/bsp-mspm0g3519-mini.git
 cd bsp-mspm0g3519-mini
-export MSPM0_SDK_INSTALL_DIR=<SDK 目录>
-export SYSCONFIG_TOOL=<SysConfig 目录>/sysconfig_cli.sh
+export MSPM0_SDK_INSTALL_DIR="<SDK 目录>"
+export SYSCONFIG_TOOL="<SysConfig 目录>/sysconfig_cli.sh"
 pip install xrobot==1.0.1
 xrobot setup
 cmake --preset debug
@@ -104,11 +104,11 @@ cmake --build --preset debug
 
 ### 4.2 Windows (PowerShell)
 
-```bash
+```powershell
 git clone --recursive https://github.com/xrobot-org/bsp-mspm0g3519-mini.git
 cd bsp-mspm0g3519-mini
-$env:MSPM0_SDK_INSTALL_DIR=<SDK 目录>
-$env:SYSCONFIG_TOOL=<SysConfig 目录>/sysconfig_cli.sh
+$env:MSPM0_SDK_INSTALL_DIR = "<SDK 目录>"
+$env:SYSCONFIG_TOOL = "<SysConfig 目录>\sysconfig_cli.bat"
 pip install xrobot==1.0.1
 xrobot setup
 cmake --preset debug
@@ -119,7 +119,7 @@ cmake --build --preset debug
 
 `.github/workflows/build.yml` 在镜像 `ghcr.io/xrobot-org/docker-image-mspm0:main` 中检查配置格式、按 `xrobot.lock` 解析模块，并构建两个预设；镜像提供 MSPM0 SDK 2.11.00.07 和 SysConfig 1.28.1，并已设置 `MSPM0_SDK_INSTALL_DIR` 和 `SYSCONFIG_TOOL`。
 
-Building needs MSPM0 SDK 2.11.00.07, SysConfig 1.28.1, the Arm GNU Toolchain (`arm-none-eabi-gcc` on `PATH`), CMake and Ninja. The environment variable `MSPM0_SDK_INSTALL_DIR` points at the SDK and `SYSCONFIG_TOOL` at the SysConfig command line (`sysconfig_cli.sh` on Linux, `sysconfig_cli.bat` on Windows); these are the variable names the SDK example makefiles use. XRobot is 1.0.0, matching `xrobot:` in `Modules/modules.yaml`.
+Building needs MSPM0 SDK 2.11.00.07, SysConfig 1.28.1, the Arm GNU Toolchain (`arm-none-eabi-gcc` on `PATH`), CMake and Ninja. The environment variable `MSPM0_SDK_INSTALL_DIR` points at the SDK and `SYSCONFIG_TOOL` at the SysConfig command line (`sysconfig_cli.sh` on Linux, `sysconfig_cli.bat` on Windows); these are the variable names the SDK example makefiles use. XRobot is 1.0.1, matching `xrobot:` in `Modules/modules.yaml`.
 
 `xrobot setup` fetches the Modules, checks the configurations and generates `User/xrobot_main.hpp`. The presets are `debug` and `release`; the output is `build/<preset>/mspm0_minidb48.elf` with `.hex`, `.bin` and `.map` next to it. The compile and link options match the gcc makefile of the SDK example `empty`, and C++ adds `-fno-exceptions -fno-rtti -fno-threadsafe-statics`; Release uses `-O2` and Debug `-Og`.
 
