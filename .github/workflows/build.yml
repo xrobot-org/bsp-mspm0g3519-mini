@@ -24,10 +24,24 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install XRobot
+      - name: Install pinned XRobot tools
+        shell: bash
         run: |
           git config --global --add safe.directory '*'
-          pip install "xrobot==$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)"
+          spec() { if [[ "$3" =~ ^[0-9a-f]{40}$ ]]; then echo "git+$2@$3"; else echo "$1==$3"; fi; }
+          xrobot_pin=$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)
+          generator_pin=$(sed -n 's/^generator: *//p' User/libxr_config.yaml)
+          pip install \
+            "$(spec xrobot https://github.com/xrobot-org/XRobot.git "$xrobot_pin")" \
+            "$(spec libxr https://github.com/xrobot-org/LibXR_CppCodeGenerator.git "$generator_pin")"
+
+      - name: Check generated BSP objects
+        shell: bash
+        run: |
+          project=$(mktemp)
+          libxr parse -d . -o "$project"
+          libxr gen -i "$project" -o User/app_main.cpp --xrobot --libxr-config User/libxr_config.yaml
+          git diff --exit-code -- User/app_main.cpp User/app_main.h User/libxr_config.yaml
 
       - name: Check the configuration format
         run: xrobot format --check
@@ -58,8 +72,14 @@ jobs:
           git submodule status
 
       - name: Resolve the XRobot modules
+        shell: bash
         run: |
-          pip install "xrobot==$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)"
+          pin=$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)
+          if [[ "$pin" =~ ^[0-9a-f]{40}$ ]]; then
+            pip install "git+https://github.com/xrobot-org/XRobot.git@$pin"
+          else
+            pip install "xrobot==$pin"
+          fi
           xrobot setup --frozen
 
       - name: Configure
@@ -92,8 +112,14 @@ jobs:
           git -C libxr log -1 --format='LibXR master: %H %s'
 
       - name: Resolve the XRobot modules
+        shell: bash
         run: |
-          pip install "xrobot==$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)"
+          pin=$(sed -n 's/^xrobot: *//p' Modules/modules.yaml)
+          if [[ "$pin" =~ ^[0-9a-f]{40}$ ]]; then
+            pip install "git+https://github.com/xrobot-org/XRobot.git@$pin"
+          else
+            pip install "xrobot==$pin"
+          fi
           xrobot setup --frozen
 
       - name: Configure
