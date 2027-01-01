@@ -87,7 +87,7 @@ The configuration format is described in the [XRobot documentation](https://xrob
 
 ## 4. 构建 / Build
 
-构建需要 MSPM0 SDK 2.11.00.07、SysConfig 1.28.1、Arm GNU Toolchain（`arm-none-eabi-gcc` 位于 `PATH` 中）、CMake 和 Ninja。环境变量 `MSPM0_SDK_INSTALL_DIR` 指向 SDK，`SYSCONFIG_TOOL` 指向 SysConfig 命令行（Linux 为 `sysconfig_cli.sh`，Windows 为 `sysconfig_cli.bat`），名称与 SDK 例程 makefile 使用的变量相同。XRobot 为 1.0.1，与 `Modules/modules.yaml` 的 `xrobot:` 一致。
+构建需要 MSPM0 SDK 2.11.00.07、SysConfig 1.28.1、Arm GNU Toolchain（`arm-none-eabi-gcc` 位于 `PATH` 中）、CMake 和 Ninja。环境变量 `MSPM0_SDK_INSTALL_DIR` 指向 SDK，`SYSCONFIG_TOOL` 指向 SysConfig 命令行（Linux 为 `sysconfig_cli.sh`，Windows 为 `sysconfig_cli.bat`），名称与 SDK 例程 makefile 使用的变量相同。下面的命令安装已固定的 XRobot 1.0.2 和 CodeGenerator 6.0.2 候选提交。
 
 ### 4.1 Linux (Bash)
 
@@ -96,7 +96,8 @@ git clone --recursive https://github.com/xrobot-org/bsp-mspm0g3519-mini.git
 cd bsp-mspm0g3519-mini
 export MSPM0_SDK_INSTALL_DIR="<SDK 目录>"
 export SYSCONFIG_TOOL="<SysConfig 目录>/sysconfig_cli.sh"
-pip install xrobot==1.0.1
+pip install git+https://github.com/xrobot-org/XRobot.git@613211fcdf836734859b72ff4f61a81f1ac624e0
+pip install git+https://github.com/xrobot-org/LibXR_CppCodeGenerator.git@ca997892e7c4e19a2551cea7d92a667ac11f3ea0
 xrobot setup
 cmake --preset debug
 cmake --build --preset debug
@@ -109,7 +110,8 @@ git clone --recursive https://github.com/xrobot-org/bsp-mspm0g3519-mini.git
 cd bsp-mspm0g3519-mini
 $env:MSPM0_SDK_INSTALL_DIR = "<SDK 目录>"
 $env:SYSCONFIG_TOOL = "<SysConfig 目录>\sysconfig_cli.bat"
-pip install xrobot==1.0.1
+pip install git+https://github.com/xrobot-org/XRobot.git@613211fcdf836734859b72ff4f61a81f1ac624e0
+pip install git+https://github.com/xrobot-org/LibXR_CppCodeGenerator.git@ca997892e7c4e19a2551cea7d92a667ac11f3ea0
 xrobot setup
 cmake --preset debug
 cmake --build --preset debug
@@ -117,13 +119,13 @@ cmake --build --preset debug
 
 `xrobot setup` 拉取模块、检查配置并生成 `User/xrobot_main.hpp`。预设为 `debug` 和 `release`，产物为 `build/<预设>/mspm0_minidb48.elf`，以及同目录下的 `.hex`、`.bin` 和 `.map`。编译和链接选项与 SDK 例程 `empty` 的 gcc makefile 一致，C++ 另加 `-fno-exceptions -fno-rtti -fno-threadsafe-statics`；Release 为 `-O2`，Debug 为 `-Og`。
 
-`.github/workflows/build.yml` 在镜像 `ghcr.io/xrobot-org/docker-image-mspm0:main` 中检查配置格式、按 `xrobot.lock` 解析模块，并构建两个预设；镜像提供 MSPM0 SDK 2.11.00.07 和 SysConfig 1.28.1，并已设置 `MSPM0_SDK_INSTALL_DIR` 和 `SYSCONFIG_TOOL`。
+`.github/workflows/build.yml` 在镜像 `ghcr.io/xrobot-org/docker-image-mspm0:main` 中检查重新生成的外设代码与仓库一致、检查配置格式、按 `xrobot.lock` 解析模块，并构建两个预设；镜像提供 MSPM0 SDK 2.11.00.07 和 SysConfig 1.28.1，并已设置 `MSPM0_SDK_INSTALL_DIR` 和 `SYSCONFIG_TOOL`。
 
-Building needs MSPM0 SDK 2.11.00.07, SysConfig 1.28.1, the Arm GNU Toolchain (`arm-none-eabi-gcc` on `PATH`), CMake and Ninja. The environment variable `MSPM0_SDK_INSTALL_DIR` points at the SDK and `SYSCONFIG_TOOL` at the SysConfig command line (`sysconfig_cli.sh` on Linux, `sysconfig_cli.bat` on Windows); these are the variable names the SDK example makefiles use. XRobot is 1.0.1, matching `xrobot:` in `Modules/modules.yaml`.
+Building needs MSPM0 SDK 2.11.00.07, SysConfig 1.28.1, the Arm GNU Toolchain (`arm-none-eabi-gcc` on `PATH`), CMake and Ninja. The environment variable `MSPM0_SDK_INSTALL_DIR` points at the SDK and `SYSCONFIG_TOOL` at the SysConfig command line (`sysconfig_cli.sh` on Linux, `sysconfig_cli.bat` on Windows); these are the variable names the SDK example makefiles use. The commands above install the pinned XRobot 1.0.2 and CodeGenerator 6.0.2 candidate commits.
 
 `xrobot setup` fetches the Modules, checks the configurations and generates `User/xrobot_main.hpp`. The presets are `debug` and `release`; the output is `build/<preset>/mspm0_minidb48.elf` with `.hex`, `.bin` and `.map` next to it. The compile and link options match the gcc makefile of the SDK example `empty`, and C++ adds `-fno-exceptions -fno-rtti -fno-threadsafe-statics`; Release uses `-O2` and Debug `-Og`.
 
-`.github/workflows/build.yml` checks the configuration format, resolves the Modules from `xrobot.lock` and builds both presets in the image `ghcr.io/xrobot-org/docker-image-mspm0:main`, which provides MSPM0 SDK 2.11.00.07 and SysConfig 1.28.1 with `MSPM0_SDK_INSTALL_DIR` and `SYSCONFIG_TOOL` set.
+`.github/workflows/build.yml` checks that regenerated peripheral code matches the repository, checks the configuration format, resolves the Modules from `xrobot.lock` and builds both presets in the image `ghcr.io/xrobot-org/docker-image-mspm0:main`, which provides MSPM0 SDK 2.11.00.07 and SysConfig 1.28.1 with `MSPM0_SDK_INSTALL_DIR` and `SYSCONFIG_TOOL` set.
 
 ## 5. 烧录与运行 / Flash and Run
 
